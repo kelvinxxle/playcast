@@ -1,93 +1,56 @@
 # PlayCast
 
-PlayCast helps people check the weather before planning something outside. You can search for a city and look at its temperature, rain chance, and wind by the hour. The Planner has a chart and a table, and the calendar lets you choose which day to look at. You can also save cities to a shared list so you do not have to search for them again.
+PlayCast helps people check the weather before planning something outside. Search for a city, choose a date, and compare hourly temperature, rain chance, and wind in a chart and table. You can also save cities to a shared list.
 
-There are three pages: Home, About, and Planner. The project started with the INST377 Week 13 Express template. Open-Meteo handles weather and city searches, and Supabase stores the saved locations. The two frontend libraries are Chart.js for the chart and Flatpickr for the calendar. All application data goes through the Express backend using Fetch.
+The app has Home, About, and Planner pages. It uses the INST377 Week 13 Express template, Open-Meteo for weather and city searches, and Supabase for saved locations. Chart.js provides the chart, and Flatpickr provides the calendar. Application data is loaded through the backend using Fetch.
 
 ## Target browsers
 
-The app is intended to work in browsers on desktop. The layout also adjusts for Chrome on Android and Safari on iOS. 
+The app targets current Chrome, Edge, Firefox, and Safari on desktop, plus Chrome on Android and Safari on iOS. Full browser compatibility testing has not been completed.
+
+The project is on [GitHub](https://github.com/kelvinxxle/playcast) and has been deployed to Vercel. The deployed app's main features have been checked manually.
 
 ## Developer Manual
 
-[Detailed setup and maintenance instructions](docs/developer-manual.md) · [API reference](docs/api.md)
+[Setup and maintenance](docs/developer-manual.md) · [API details](docs/api.md)
 
-To set it up locally, start here.
-
-Install Node.js 22 or newer and npm. Development so far has used Node.js 26.13.1. From the project folder, run:
+Install Node.js 22 or newer and npm. From the project folder, run:
 
 ```sh
 npm ci
-```
-
-Copy `.env.example` to `.env` in the same folder as `index.js`:
-
-```sh
 cp .env.example .env
 ```
 
-Fill in the project URL and secret key so the file looks like this:
+Fill in `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env`. Keep the secret key out of Git and frontend files. The database setup is in the [developer manual](docs/developer-manual.md#supabase-setup).
 
-```dotenv
-SUPABASE_URL=https://YOUR_PROJECT_REFERENCE.supabase.co
-SUPABASE_SECRET_KEY=YOUR_SUPABASE_SECRET_KEY
-PORT=3000
-```
-
-Replace the example values with your project's credentials. Keep the secret key on the server and out of Git. The current `.gitignore` includes `.env`.
-
-The database needs a `favorites` table. Its setup SQL is in [docs/developer-manual.md](docs/developer-manual.md#supabase-setup).
-
-Start the development server with:
+Start the app with:
 
 ```sh
 npm run dev
 ```
 
-Open <http://localhost:3000>. This command watches server files and restarts the app after changes. Refresh the browser after editing frontend files. Restart the server manually after changing `.env`.
-
-For a normal server run without the watcher:
-
-```sh
-npm start
-```
-
-There is no frontend build step. Express serves HTML, CSS, and JavaScript from `public`.
+Open <http://localhost:3000>. Use `npm start` to run without the watcher. Refresh the browser after frontend edits and restart the server after changing `.env`. There is no build step.
 
 ### Testing
 
-There are no automated tests yet. Running `npm test` still gives the placeholder error from the template. Manual checks for search, forecasts, the calendar, the chart, and saved locations are listed in [the testing instructions](docs/developer-manual.md#testing).
+There are no automated tests. `npm test` is still the template's placeholder and exits with an error. Manual checks cover search, forecasts, date selection, the chart, and saved locations. Saving has been checked for success (`201`), duplicates (`409`), and invalid coordinates (`400`), including checking the saved row in Supabase. See the [testing steps](docs/developer-manual.md#testing) to repeat them.
 
-The save endpoint was tested manually. It returned `201` for a new save, `409` for a duplicate, and `400` for invalid coordinates. The saved row also showed up in Supabase. Browser testing and checking the deployed app are still left to do.
+### Server API
 
-The server has these endpoints:
-
-- `GET /api/health` checks that the server is running.
-- `GET /api/locations?name=College%20Park` searches for cities through Open-Meteo.
-- `GET /api/forecast?latitude=38.98&longitude=-76.94` gets hourly weather through Open-Meteo.
-- `GET /api/favorites` gets the shared saved locations from Supabase.
+- `GET /api/health` checks the server.
+- `GET /api/locations?name=College%20Park` searches cities.
+- `GET /api/forecast?latitude=38.98&longitude=-76.94` gets hourly weather.
+- `GET /api/favorites` reads saved locations from Supabase.
 - `POST /api/favorites` saves a location to Supabase.
 
-All five endpoints have frontend callers. Request bodies, response fields, and error codes are documented in [docs/api.md](docs/api.md).
+All five are used by the frontend. Request formats and error responses are in [docs/api.md](docs/api.md).
 
-### Known limitations
+### Known issues and future work
 
-Favorites are shared by everyone using the app. There are no accounts, private lists, or delete controls. The app displays weather measurements but does not rate whether conditions are suitable for a particular sport.
+Favorites are shared. There are no accounts or delete controls. Weather requires Open-Meteo, and the chart and calendar require their CDN connections. A failed calendar download prevents forecast display; a failed chart download leaves the table available.
 
-Chart.js and Flatpickr load from a CDN. Weather search requires Open-Meteo, and saved locations require Supabase. If Flatpickr fails to load, the forecast view displays an error. If Chart.js fails to load, the table remains available.
-
-The About page still mentions choosing an activity, although that control is not implemented. The stylesheet has an extra closing brace that should be reviewed separately. The startup log prints `${port}` literally; use the configured port when opening the app. These issues still need to be fixed.
-
-The project has no request caching or application-level rate limiting. Public favorites writes are open to anyone using the endpoint. Forecast retrieval time is returned by the API but not displayed in the Planner.
-
-### Roadmap and submission status
-
-The main things left before submission are putting the project on a public GitHub repository, deploying it to Vercel, and checking that everything works there. The browser checks and known issues above also need to be addressed. For a group submission, each member needs to contribute through their own account.
-
-The package is named `playcast`, and `node_modules` has been removed from Git tracking while staying on the local computer. Install dependencies using `package-lock.json`. `.env`, `node_modules`, `.DS_Store`, and `.vercel` are ignored. `.env.example` has blank credential fields for setup. The template history is still intact; creating the public repository, committing, pushing, and deploying are still pending.
-
-Later on, automated tests and request caching would be useful. Accounts, private favorites, and activity ratings could also be added, but they are not part of the current app.
+The stylesheet has an extra closing brace, and the server log prints `${port}` literally. These are known issues. Future work includes fixing those issues, finishing browser testing, and adding automated tests.
 
 ### Credits
 
-The app started from Anmol Dash's [INST377 Week 13 sample app](https://github.com/anmoldash98/inst377-week13-sampleapp-fa26). Weather and location search use [Open-Meteo](https://open-meteo.com/), with location data from [GeoNames](https://www.geonames.org/). The frontend libraries are [Chart.js](https://www.chartjs.org/) and [Flatpickr](https://flatpickr.js.org/).
+The starting template is Anmol Dash's [Week 13 sample app](https://github.com/anmoldash98/inst377-week13-sampleapp-fa26). Weather comes from [Open-Meteo](https://open-meteo.com/), with location data from [GeoNames](https://www.geonames.org/). The frontend libraries are [Chart.js](https://www.chartjs.org/) and [Flatpickr](https://flatpickr.js.org/).
