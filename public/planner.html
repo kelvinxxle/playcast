@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+  <link rel="stylesheet" href="/styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planner | PlayCast</title>
+</head>
+<body>
+  <nav aria-label="Main navigation">
+    <a href="/">Home</a>
+    <a href="/about">About</a>
+    <a href="/planner" aria-current="page">Planner</a>
+  </nav>
+
+  <main>
+    <h1>Plan an outdoor activity</h1>
+    <p>Search for a city to start comparing conditions.</p>
+    <form id="city-search-form">
+        <label for="city-input">City</label>
+
+        <div class="search-row">
+            <input
+            id="city-input"
+            name="city"
+            type="search"
+            placeholder="College Park"
+            minlength="2"
+            maxlength="100"
+            required
+            >
+            <button type="submit">Search</button>
+        </div>
+    </form>
+
+    <p id="search-status" role="status"></p>
+    <ul id="search-results"></ul>
+    <section id="selected-location" hidden>
+        <h2>Selected location</h2>
+        <p id="selected-location-name"></p>
+        <button id="save-location" type="button">Save location</button>
+        <p id="save-status" role="status"></p>
+    </section>
+
+    <section id="forecast-section" hidden>
+        <h2>Hourly forecast</h2>
+        <p id="forecast-status" role="status"></p>
+
+        <div id="forecast-date-control" hidden>
+          <label for="forecast-date">Forecast date</label>
+          <input id="forecast-date" type="text" placeholder="Select a forecast date" readonly>
+        </div>
+        
+        <div id="forecast-chart-container" hidden>
+          <canvas id="forecast-chart" role="img"
+                  aria-label="Hourly temperature and rain probability. Full measurements are in the table below."></canvas>
+        </div>
+
+        <div class="table-scroll" tabindex="0"
+             role="region" aria-label="Hourly forecast table">
+          <table id="forecast-table" hidden>
+            <caption id="forecast-caption"></caption>
+            <thead>
+                <tr>
+                    <th scope="col">Time</th>
+                    <th scope="col">Temperature</th>
+                    <th scope="col">Rain chance</th>
+                    <th scope="col">Wind</th>
+                </tr>
+            </thead>
+            <tbody id="forecast-body"></tbody>
+           </table>
+        </div>
+    </section>
+
+    <section id="saved-locations-section">
+      <h2>Saved locations</h2>
+      <p>This list is shared by everyone using PlayCast.</p>
+      <p id="favorites-status" role="status"></p>
+      <button id="retry-favorites" type="button" hidden>Retry</button>
+      <ul id="saved-locations"></ul>
+    </section>
+
+    <p class="data-credit">
+        Weather and location search by
+        <a href="https://open-meteo.com/">Open-Meteo</a>,
+        using location data from
+        <a href="https://www.geonames.org/">GeoNames</a>.
+    </p>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js" defer></script>
+  <script src="/planner.js" defer></script>
+</body>
+</html>
